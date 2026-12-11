@@ -1,6 +1,7 @@
 # Historial de cambios
 
 ## Sin publicar
+- Validación no bloqueante: si el ámbito de tienda no tiene API key de YouTube (`catalog/product_video/youtube_api_key`), la exportación registra una advertencia en el log. El CSV no cambia.
 
 - Exportación multitienda con `has_video`, `video_count`, `video_urls` y `video_titles`, añadidas al CSV nativo de productos y sus cabeceras Bss.
 - Selección Todos, Con video y Sin video por contexto efectivo de tienda; Todos conserva la representación diferencial nativa y Con/Sin muestran el bloque explícito.

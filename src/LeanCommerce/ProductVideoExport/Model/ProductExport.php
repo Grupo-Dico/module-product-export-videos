@@ -61,6 +61,7 @@ class ProductExport extends BssProductExport
      * @param PresenceParameters $presenceParameters
      * @param VideoRepresentation $videoRepresentation
      * @param ScopedVideoWriterFactory $videoWriterFactory
+     * @param VideoConfigurationValidator $configurationValidator
      * @param array $dateAttrCodes
      * @param ProductFilterInterface|null $filter
      * @param StockConfigurationInterface|null $stockConfiguration
@@ -87,6 +88,7 @@ class ProductExport extends BssProductExport
         private readonly PresenceParameters $presenceParameters,
         private readonly VideoRepresentation $videoRepresentation,
         private readonly ScopedVideoWriterFactory $videoWriterFactory,
+        private readonly VideoConfigurationValidator $configurationValidator,
         array $dateAttrCodes = [],
         ?ProductFilterInterface $filter = null,
         ?StockConfigurationInterface $stockConfiguration = null,
@@ -260,6 +262,13 @@ class ProductExport extends BssProductExport
         $results = [];
         foreach ($idsByStore as $storeId => $ids) {
             $results[$storeId] = $this->videoReader->read(array_values($ids), $storeId);
+            if (!$this->configurationValidator->isUploadConfigured($storeId)) {
+                $this->_logger->warning(
+                    'The product video export ran without a configured video API key; '
+                    . 'videos cannot be uploaded in this scope, so the video columns can be empty.',
+                    ['stage' => 'video_configuration', 'store_id' => $storeId]
+                );
+            }
             $missingUrlCount = 0;
             foreach ($ids as $linkId) {
                 if (!isset($results[$storeId][$linkId]) || !$results[$storeId][$linkId] instanceof VideoResult) {
